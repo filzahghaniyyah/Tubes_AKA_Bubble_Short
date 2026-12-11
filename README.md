@@ -8,4 +8,4 @@ Aplikasi web berbasis Python dan NiceGUI menyediakan pencatatan transaksi serta 
 
 Kedua versi berhenti ketika satu lintasan selesai tanpa pertukaran. Karena itu, kompleksitas waktunya **Θ(n)** untuk data yang sudah terurut dan **Θ(n²)** pada kasus rata-rata dan terburuk.
 
-Untuk menjalankan aplikasi web atau mencoba eksperimen terminal, ikuti [panduan menjalankan proyek](GUIDE.md).
+Untuk menjalankan aplikasi web atau mencoba eksperimen terminal: [tutorial](GUIDE.md).
