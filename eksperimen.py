@@ -11,17 +11,44 @@ from algoritma import ALGORITHMS, CASES, MAX_SIZE, MODES, SORTS, Step, benchmark
 
 PALETTE = ["#693da3", "#007994", "#ae4872", "#556c33", "#b45217", "#394d89"]
 
+
 def results_table(rows):
-    columns = [("case", "Skenario"), ("n", "Ukuran n"), ("Iteratif", "Iteratif (ms)"), ("Rekursif", "Rekursif (ms)"),
-            ("diff", "Selisih (ms)"), ("ratio", "Rasio")]
-    formatted = [{**row, "key": f"{row['case']}-{row['n']}",
-                  **{k: f"{row[k]:.6f}" if k in row else "—" for k in ALGORITHMS}} for row in rows]
+    columns = [
+        ("case", "Skenario"),
+        ("n", "Ukuran n"),
+        ("Iterative", "Iteratif (ms)"),
+        ("Recursive", "Rekursif (ms)"),
+        ("diff", "Selisih (ms)"),
+        ("ratio", "Rasio")
+    ]
+
+    formatted = [
+        {
+            **row,
+            "key": f"{row['case']}-{row['n']}",
+            **{k: f"{row[k]:.6f}" if k in row else "—" for k in ALGORITHMS}
+        }
+        for row in rows
+    ]
+
     for item, original in zip(formatted, rows):
-        it, rec = original.get("Iteratif"), original.get("Rekursif")
-        item["diff"] = f"{rec-it:+.6f}" if None not in (it, rec) else "—"
-        item["ratio"] = f"{rec/it:.2f}×" if it and rec is not None else "—"
-    return ui.table(columns=[dict(name=k, field=k, label=v, align="left") for k, v in columns],
-                    rows=formatted, row_key="key", pagination=12).classes("data-table").props("flat")
+        it = original.get("Iterative")
+        rec = original.get("Recursive")
+
+        item["diff"] = (
+            f"{rec-it:+.6f}" if it is not None and rec is not None else "—"
+        )
+        item["ratio"] = (
+            f"{rec/it:.2f}×" if it is not None and it != 0 and rec is not None else "—"
+        )
+
+    return ui.table(
+        columns=[dict(name=k, field=k, label=v, align="left") for k, v in columns],
+        rows=formatted,
+        row_key="key",
+        pagination=12
+    ).classes("data-table").props("flat")
+
 
 def benchmark_page(history, go):
     def section(number, title, hint):
@@ -34,8 +61,11 @@ def benchmark_page(history, go):
     with ui.element("div").classes("benchmark-grid"):
         with ui.card().classes("panel bench-setup") as controls:
             section(1, "Pilih skenario", "Susunan data sebelum pengurutan")
-            case = ui.radio({"Terurut": "Terurut\nBest case\nΘ(n)", "Acak": "Acak\nAverage case\nΘ(n²)",
-                            "Terbalik": "Terbalik\nWorst case\nΘ(n²)"}, value="Acak").props("inline").classes("case-select")
+            case = ui.radio({
+                "Ascending": "Terurut\nBest case\nΘ(n)",
+                "Random": "Acak\nAverage case\nΘ(n²)",
+                "Descending": "Terbalik\nWorst case\nΘ(n²)"
+            }, value="Ascending").props("inline").classes("case-select")
             section(2, "Ukuran masukan", "Pilih satu atau beberapa nilai n")
             boxes = {}
             with ui.row().classes("size-choices") as size_choices:
@@ -160,7 +190,7 @@ def analysis_page(history, go, header_tools):
                 ui.label("Belum ada pengukuran untuk skenario ini.")
             return
         last = max(visible, key=lambda r: r["n"])
-        it, rec = last.get("Iteratif"), last.get("Rekursif")
+        it, rec = last.get("Iterative"), last.get("Recursive")
         with summary:
             note = f"n = {last['n']} · {last['case']}"
             metric("Waktu iteratif", f"{it:.3f} ms" if it is not None else "—", note)
@@ -179,8 +209,8 @@ def analysis_page(history, go, header_tools):
             if not case_rows:
                 continue
             if ratio:
-                points = [[r["n"], r["Rekursif"] / r["Iteratif"]] for r in case_rows
-                        if r.get("Iteratif", 0) > 0 and "Rekursif" in r]
+                points = [[r["n"], r["Recursive"] / r["Iterative"]] for r in case_rows
+            if r.get("Iterative", 0) > 0 and "Recursive" in r]
                 if points:
                     series.append(dict(name=case, type="line", data=points))
                 continue
@@ -189,7 +219,7 @@ def analysis_page(history, go, header_tools):
                 if by_n:
                     values = [by_n.get(n) for n in sizes] if bar else list(map(list, by_n.items()))
                     series.append(dict(name=f"{algo} · {case}", type="bar" if bar else "line", data=values,
-                                       **({"lineStyle": {"type": "dashed"}} if algo == "Rekursif" and not bar else {})))
+                                       **({"lineStyle": {"type": "dashed"}} if algo == "Recursive" and not bar else {})))
         with chart_area:
             if series:
                 options = {
